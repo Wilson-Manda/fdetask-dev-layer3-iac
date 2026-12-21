@@ -4,6 +4,7 @@
 # .tfstate files
 *.tfstate
 *.tfstate.*
+.venv-api/
 
 # Crash log files
 crash.log
