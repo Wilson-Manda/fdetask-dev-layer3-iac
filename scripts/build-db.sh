@@ -21,7 +21,12 @@ mkdir -p "$DIST_DIR"
 
 (
   cd "$LAYER3_DIR"
-  zip -qr "$DIST_DIR/jobportal-db.zip" db deployment/common.sh deployment/db/migrate.sh
+
+  python -m zipfile -c \
+    "$DIST_DIR/jobportal-db.zip" \
+    db/init.sql \
+    deployment/common.sh \
+    deployment/db/migrate.sh
 )
 ( cd "$DIST_DIR" && write_sha256_checksum jobportal-db.zip > SHA256SUMS )
 cat > "$DIST_DIR/manifest.json" <<EOF

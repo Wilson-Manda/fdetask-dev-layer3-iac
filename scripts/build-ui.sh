@@ -12,7 +12,7 @@ RELEASE_VERSION="${RELEASE_VERSION:-$(date -u +%Y%m%d-%H%M%S)-${COMMIT_HASH}}"
 
 echo "== Validating Layer-3 UI Code (Release: $RELEASE_VERSION) =="
 node --check "$LAYER3_DIR/ui/app.js"
-grep -q '<script src="/app.js"' "$LAYER3_DIR/ui/index.html"
+grep -q '<script src="app.js"' "$LAYER3_DIR/ui/index.html"
 grep -q '/var/www/jobportal' "$LAYER3_DIR/ui/nginx.conf"
 bash -n "$LAYER3_DIR/deployment/common.sh" "$LAYER3_DIR/deployment/ui/deploy.sh"
 
@@ -23,7 +23,15 @@ mkdir -p "$DIST_DIR"
 
 (
   cd "$LAYER3_DIR"
-  zip -qr "$DIST_DIR/jobportal-ui.zip" ui deployment/common.sh deployment/ui/deploy.sh
+
+  python -m zipfile -c \
+    "$DIST_DIR/jobportal-ui.zip" \
+    ui/index.html \
+    ui/app.js \
+    ui/styles.css \
+    ui/nginx.conf \
+    deployment/common.sh \
+    deployment/ui/deploy.sh
 )
 ( cd "$DIST_DIR" && write_sha256_checksum jobportal-ui.zip > SHA256SUMS )
 cat > "$DIST_DIR/manifest.json" <<EOF
